@@ -322,7 +322,7 @@ try{const old=JSON.parse(localStorage.getItem(STORE)||'null');if(old)state={...s
 if(!Array.isArray(state.chats))state.chats=[];state.project='All';if(state.theme==='dark')state.theme='oled';if(!['neutral','blue','violet','green','amber','rose'].includes(state.accentColor))state.accentColor='neutral';state.fontScale=Math.min(1.2,Math.max(.9,Number(state.fontScale)||1));if(!['match','serious'].includes(state.tone))state.tone='match';if(!['natural','genz','tutor','professional','technical','creative'].includes(state.stylePreset))state.stylePreset='natural';if(typeof state.customInstructions!=='string')state.customInstructions='';state.customInstructions=state.customInstructions.slice(0,1600);if(!['concise','balanced','detailed'].includes(state.responseLength))state.responseLength='balanced';if(!['simple','standard','advanced'].includes(state.explanationLevel))state.explanationLevel='standard';if(!['auto','paragraphs','bullets','stepwise'].includes(state.formatStyle))state.formatStyle='auto';if(!['none','light','normal'].includes(state.emojiStyle))state.emojiStyle='light';if(![3,5,8].includes(Number(state.maxSources)))state.maxSources=5;if(![1,2,3,4].includes(Number(state.maxAttachments)))state.maxAttachments=4;if(!['balanced','high','efficient'].includes(state.imageQuality))state.imageQuality='balanced';if(![7,30,90,0].includes(Number(state.retentionDays)))state.retentionDays=30;if(!['auto','manual'].includes(state.localRamMode))state.localRamMode='auto';if(!Number.isFinite(Number(state.localRamManual)))state.localRamManual=2;state.localRamManual=Math.min(32,Math.max(.25,Number(state.localRamManual)));state.maxAttachments=3;state.imageQuality='medium';state.webSearchEnabled=true;state.maxSources=5;delete state.tone;delete state.stylePreset;delete state.customInstructions;delete state.responseLength;delete state.explanationLevel;delete state.formatStyle;delete state.emojiStyle;delete state.localRamMode;delete state.localRamManual;delete state.localRamSetupSeen;
 let busy=false,query='',attachments=[];
 const app=$('app'),messages=$('messages'),prompt=$('prompt');
-let sb=null,authUser=null; try{sb=window.supabase.createClient('https://budfsguwysjlfnlacnnr.supabase.co','sb_publishable_qK7Xj66NTGPOQooYDUsfDw_i02NYCCj');}catch(e){}
+let sb=null,authUser=null; const authRedirectUrl=authRedirectUrl+'/Blosl-AI-Website/'; try{sb=window.supabase.createClient('https://budfsguwysjlfnlacnnr.supabase.co','sb_publishable_qK7Xj66NTGPOQooYDUsfDw_i02NYCCj');}catch(e){}
 async function saveCloud(){if(!sb||!authUser)return;const rows=state.chats.map(c=>({user_id:authUser.id,client_id:String(c.id),title:String(c.title||'New chat'),messages:c.messages||[],updated_at:new Date(Number(c.updated)||Date.now()).toISOString()}));if(rows.length){const {error}=await sb.from('blosl_chats').upsert(rows,{onConflict:'user_id,client_id'});if(error)console.warn('Cloud chat save:',error.message);}}
 async function loadCloud(){if(!sb||!authUser)return;const {data,error}=await sb.from('blosl_chats').select('client_id,title,messages,updated_at').order('updated_at',{ascending:false});if(error){toast('Could not load cloud chats: '+error.message);return;}const map=new Map(state.chats.map(c=>[String(c.id),c]));for(const r of data||[]){const old=map.get(r.client_id);if(!old||Date.parse(r.updated_at)>Number(old.updated||0))map.set(r.client_id,{id:r.client_id,title:r.title,messages:r.messages||[],updated:Date.parse(r.updated_at)});}state.chats=[...map.values()];persist();renderSidebar();renderMessages();}
 function persist(){try{const stored={...state,chats:state.saveChats?state.chats:[]};localStorage.setItem(STORE,JSON.stringify(stored));}catch(e){toast('Browser storage is full.');}if(authUser)saveCloud();}
@@ -445,11 +445,11 @@ async function authAction(fn,mode='normal'){
  }
 }
 $('authGuest').onclick=()=>{if(authUser){closeAuthGate();if(!authUser.is_anonymous)loadCloud();return;}authAction(()=>sb.auth.signInAnonymously());};
-$('authGoogle').onclick=()=>authAction(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}}),'oauth');
+$('authGoogle').onclick=()=>authAction(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:authRedirectUrl}}),'oauth');
 $('authEmailSignUp').onclick=()=>{
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
  if(!email||password.length<8){$('authNote').textContent='Enter a valid email and a password with at least 8 characters.';return;}
- authAction(()=>sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}}),'signup');
+ authAction(()=>sb.auth.signUp({email,password,options:{emailRedirectTo:authRedirectUrl}}),'signup');
 };
 $('authEmailSignIn').onclick=()=>{
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
@@ -469,7 +469,7 @@ $('authForgotPassword').onclick=async()=>{
  $('authNote').textContent='Sending a password reset link...';
  const button=$('authForgotPassword');button.disabled=true;
  try{
-  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl});
   if(error)throw error;
   $('authNote').textContent='Password reset email sent. Check your inbox and follow the link to choose a new password.';
  }catch(e){
