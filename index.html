@@ -1,0 +1,641 @@
+<!DOCTYPE html><html lang="en" data-theme="oled" data-accent="neutral" style="--font-scale: 1;"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111214">
+<title>Blosl AI</title>
+<meta name="application-version" content="1.0">
+<style>
+:root{color-scheme:dark;--bg:#111214;--sidebar:#17181b;--panel:#1d1f23;--panel2:#26282d;--panel3:#30333a;--text:#f1f2f4;--muted:#989da7;--faint:#6f7580;--line:#2d3036;--accent:#d8dbe2;--accentInk:#141518;--green:#7fc9a0;--shadow:0 18px 55px #0007}
+[data-theme="light"]{color-scheme:light;--bg:#f5f6f8;--sidebar:#eceef2;--panel:#fff;--panel2:#f0f1f4;--panel3:#e4e6eb;--text:#20232a;--muted:#626976;--faint:#858b96;--line:#dfe2e8;--accent:#262b35;--accentInk:#fff;--green:#287c50;--shadow:0 18px 55px #252c3a18}
+[data-theme="midnight"]{color-scheme:dark;--bg:#0c1421;--sidebar:#101b2b;--panel:#142238;--panel2:#1b2b43;--panel3:#263a56;--text:#edf4ff;--muted:#a3b4cc;--faint:#7185a1;--line:#273b57;--accent:#dceaff;--accentInk:#0d1a2b;--green:#81d9ae;--shadow:0 18px 55px #0008}
+[data-theme="oled"]{color-scheme:dark;--bg:#000;--sidebar:#080808;--panel:#101010;--panel2:#191919;--panel3:#252525;--text:#f4f4f4;--muted:#999;--faint:#666;--line:#262626;--accent:#eee;--accentInk:#090909;--green:#7dd3a2;--shadow:0 18px 55px #000}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--muted);outline-offset:2px}
+.app{min-height:100dvh;display:grid;grid-template-columns:278px minmax(0,1fr);transition:grid-template-columns .25s ease}
+.app.collapsed{grid-template-columns:76px minmax(0,1fr)}
+.sidebar{height:100dvh;position:sticky;top:0;background:var(--sidebar);border-right:1px solid var(--line);padding:17px 13px 13px;display:flex;flex-direction:column;gap:15px;overflow:hidden;transition:padding .25s ease;z-index:5}
+.brand-row{display:flex;align-items:center;justify-content:space-between;padding:2px 5px 8px}.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:730;letter-spacing:-.7px;white-space:nowrap}.brand-mark{height:30px;width:30px;border-radius:10px;background:transparent;color:var(--text);display:grid;place-items:center;font-weight:600;font-size:23px;box-shadow:none;flex:0 0 auto}.brand-sub{color:var(--muted);font-weight:500}
+.icon-btn{border:1px solid transparent;background:transparent;color:var(--muted);height:34px;width:34px;border-radius:10px;display:inline-grid;place-items:center;transition:background .18s,color .18s,border .18s}.icon-btn:hover{background:var(--panel2);color:var(--text);border-color:var(--line)}
+.primary-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font-weight:600;transition:transform .18s,background .18s}.primary-btn:hover{background:var(--panel3);transform:translateY(-1px)}
+.search-wrap{position:relative}.search-wrap svg{position:absolute;left:11px;top:10px;color:var(--faint)}.search{width:100%;padding:9px 11px 9px 35px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);outline:none}.search::placeholder{color:var(--faint)}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:0 7px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:7px}
+.project-list{display:flex;flex-direction:column;gap:3px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.chat-list{display:flex;flex-direction:column;gap:3px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.project-row,.chat-row{border:1px solid transparent;background:transparent;width:100%;text-align:left;display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:10px;color:var(--muted);min-width:0;transition:background .18s,color .18s}.project-row:hover,.chat-row:hover{background:var(--panel2);color:var(--text)}.project-row.active,.chat-row.active{background:var(--panel2);border-color:var(--line);color:var(--text)}.project-dot{height:8px;width:8px;border-radius:3px;background:var(--dot,#9298a3);flex:0 0 auto}.row-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.chat-row .chat-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.chat-row .chat-more{opacity:0;flex:0 0 auto}.chat-row:hover .chat-more{opacity:1}.empty-small{padding:9px;color:var(--faint);font-size:12px}
+.sidebar-spacer{flex:1;min-height:10px}.account-card{display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid var(--line)}.avatar{height:30px;width:30px;border-radius:50%;background:var(--panel3);display:grid;place-items:center;font-weight:700;color:var(--text);flex:0 0 auto}.profile-avatar{background:transparent;color:var(--muted);border:0}.profile-avatar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.message.assistant{gap:0}.account-text{min-width:0;flex:1}.account-text strong{display:block;font-size:12px}.account-text span{font-size:11px;color:var(--muted)}
+.main{min-width:0;display:flex;flex-direction:column;height:100dvh}.topbar{height:60px;flex:0 0 60px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(15px);z-index:3}.top-left,.top-right{display:flex;align-items:center;gap:9px}.model-pill{font-size:12px;color:var(--muted);border:1px solid var(--line);background:var(--panel);padding:6px 10px;border-radius:99px;display:flex;align-items:center;gap:7px}.live-dot{height:7px;width:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 12%,transparent)}
+.main-scroll{flex:1;min-height:0;overflow:auto;scroll-behavior:smooth}.content{width:min(860px,calc(100% - 42px));min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:58px 0 24px}.welcome{margin:auto auto 30px;width:100%;animation:rise .55s ease both}.eyebrow{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}.welcome h1{text-align:center;font-size:clamp(30px,4vw,43px);line-height:1.13;letter-spacing:-1.7px;margin:0 0 10px;font-weight:650}.welcome p{text-align:center;color:var(--muted);margin:0 0 26px;font-size:15px}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:660px;margin:0 auto}.suggestion{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:13px 14px;text-align:left;display:flex;align-items:flex-start;gap:11px;transition:transform .18s,border .18s,background .18s}.suggestion:hover{transform:translateY(-2px);background:var(--panel2);border-color:var(--faint)}.suggestion-icon{width:29px;height:29px;border-radius:9px;background:var(--panel3);display:grid;place-items:center;flex:0 0 auto;color:var(--muted)}.suggestion strong{display:block;font-size:13px;margin-bottom:2px}.suggestion span{display:block;color:var(--muted);font-size:12px}
+.messages{display:flex;flex-direction:column;gap:19px;margin:0 0 24px}.message{display:flex;gap:12px;align-items:flex-start;animation:messageIn .28s ease both}.message.user{justify-content:flex-end}.message .avatar{margin-top:2px}.message-body{max-width:min(760px,calc(100% - 48px));min-width:0}.message.user .message-body{background:var(--panel2);border:1px solid var(--line);padding:11px 14px;border-radius:17px 17px 5px 17px;max-width:78%}.message.assistant .message-body{padding:3px 0}.message-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.message-text pre{white-space:pre;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.message-text code.inline{background:var(--panel2);padding:2px 5px;border-radius:5px;font:12px ui-monospace,monospace}.message-tools{display:flex;gap:5px;margin-top:8px;opacity:.65}.message-tools button{font-size:11px;color:var(--muted);border:0;background:transparent;padding:4px 7px;border-radius:6px}.message-tools button:hover{background:var(--panel2);color:var(--text)}
+.typing{display:flex;gap:5px;padding:10px 0}.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typing 1.1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.composer-wrap{position:sticky;bottom:0;padding:12px 0 0;background:linear-gradient(transparent,var(--bg) 18%);margin-top:auto}.composer{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:12px 13px 10px;box-shadow:var(--shadow);transition:border .2s,transform .2s}.composer:focus-within{border-color:color-mix(in srgb,var(--muted) 65%,var(--line));transform:translateY(-1px)}.attachment-strip{display:flex;gap:7px;flex-wrap:wrap;padding:2px 3px 10px}.attachment-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);padding:5px 8px;border-radius:9px;font-size:11px;max-width:100%}.attachment-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}.attachment-chip button{border:0;background:transparent;color:var(--muted);padding:0 2px}.source-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.source-link{font-size:11px;color:var(--muted);text-decoration:none;border:1px solid var(--line);background:var(--panel);padding:6px 9px;border-radius:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.source-link:hover{color:var(--text);border-color:var(--faint)}.composer textarea{width:100%;resize:none;min-height:52px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);font:14px/1.55 inherit;padding:5px 4px}.composer textarea::placeholder{color:var(--faint)}.composer-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}.control-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mode-select{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:9px;padding:6px 9px;font-size:12px;outline:0}.send-btn{height:35px;width:38px;border:0;border-radius:11px;background:var(--accent);color:var(--accentInk);display:grid;place-items:center;transition:transform .18s,opacity .18s}.send-btn:hover{transform:translateY(-2px)}.send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}.composer-note{text-align:center;color:var(--faint);font-size:10px;margin:9px 0 0}
+.settings-modal{position:fixed;inset:0;background:#0009;backdrop-filter:blur(7px);z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.settings-modal.open{display:flex;animation:fade .2s ease}.settings-panel{width:min(650px,100%);max-height:min(720px,90vh);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);animation:pop .22s ease}.settings-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}.settings-header h2{margin:0;font-size:17px}.settings-body{display:grid;grid-template-columns:155px 1fr;min-height:380px}.settings-tabs{padding:14px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}.settings-tab{border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:9px;color:var(--muted);font-size:13px}.settings-tab.active,.settings-tab:hover{background:var(--panel2);color:var(--text)}.settings-content{padding:20px}.setting-section{margin-bottom:23px}.setting-section h3{font-size:13px;margin:0 0 4px}.setting-section p{font-size:12px;color:var(--muted);margin:0 0 12px}.theme-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.theme-choice{border:1px solid var(--line);padding:7px;border-radius:11px;background:var(--panel2);text-align:left;font-size:11px}.theme-choice.active{border-color:var(--muted);box-shadow:0 0 0 1px var(--muted)}.theme-preview{height:42px;border-radius:7px;margin-bottom:7px;border:1px solid #8884}.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.toggle-row:last-child{border-bottom:0}.toggle-copy strong{display:block;font-size:12px}.toggle-copy span{display:block;color:var(--muted);font-size:11px}.switch{appearance:none;width:36px;height:21px;border-radius:99px;background:var(--panel3);border:1px solid var(--line);position:relative;cursor:pointer;flex:0 0 auto;transition:background .2s}.switch:after{content:"";position:absolute;top:2px;left:2px;height:15px;width:15px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}.switch:checked{background:var(--green)}.switch:checked:after{transform:translateX(15px);background:#fff}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--panel3);border:1px solid var(--line);padding:9px 14px;border-radius:11px;font-size:12px;z-index:40;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.app.collapsed .sidebar{padding-left:10px;padding-right:10px}.app.collapsed .brand-sub,.app.collapsed .brand-name,.app.collapsed .sidebar .label,.app.collapsed .section-head,.app.collapsed .search-wrap,.app.collapsed .account-text,.app.collapsed .sidebar .primary-text{display:none}.app.collapsed .brand-row{justify-content:center}.app.collapsed .primary-btn{padding:10px 0}.app.collapsed .project-row,.app.collapsed .chat-row{justify-content:center;padding:9px 0}.app.collapsed .chat-row .chat-name{display:none}.app.collapsed .account-card{justify-content:center}
+.no-motion *, .no-motion *:before,.no-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes messageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:850px){.app{grid-template-columns:76px minmax(0,1fr)}.sidebar{padding-left:10px;padding-right:10px}.brand-sub,.brand-name,.sidebar .label,.section-head,.search-wrap,.account-text,.sidebar .primary-text{display:none}.brand-row{justify-content:center}.primary-btn{padding:10px 0}.project-row,.chat-row{justify-content:center;padding:9px 0}.chat-row .chat-name{display:none}.account-card{justify-content:center}}
+@media(max-width:600px){.app{display:block}.sidebar{position:fixed;left:0;top:0;bottom:0;height:100dvh;width:285px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:var(--shadow)}.app.mobile-open .sidebar{transform:translateX(0)}.app.mobile-open:after{content:"";position:fixed;inset:0;background:#0008;z-index:4}.main{height:100dvh}.topbar{padding:0 13px}.content{width:calc(100% - 26px);padding-top:34px}.suggestions{grid-template-columns:1fr}.welcome h1{font-size:31px}.settings-body{grid-template-columns:1fr}.settings-tabs{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;overflow:auto}.settings-content{padding:16px}.theme-grid{grid-template-columns:repeat(2,1fr)}.model-pill{display:none}}
+
+
+.brand-wordmark .brand-name{font-size:20px;letter-spacing:-.7px}.brand-wordmark .brand-sub{color:var(--muted);font-weight:500}.account-card{width:100%;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;color:var(--text);cursor:pointer}.account-card:hover{background:var(--panel2)}.profile-menu{position:absolute;bottom:68px;left:12px;right:12px;padding:7px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);z-index:15}.profile-menu button{display:block;width:100%;text-align:left;padding:10px;border:0;border-radius:8px;background:transparent;color:var(--text);cursor:pointer}.profile-menu button:hover{background:var(--panel2)}.profile-menu[hidden],.settings-page[hidden]{display:none}.composer-tools{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:0 3px 8px}.upload-btn{background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:6px 11px;border-radius:9px;font-size:12px;cursor:pointer}.upload-btn:hover{color:var(--text);background:var(--panel3)}.mode-buttons{display:flex;gap:5px;flex-wrap:wrap}.mode-choice{border:1px solid var(--line);background:transparent;color:var(--muted);font-size:11px;padding:5px 10px;border-radius:8px;cursor:pointer}.mode-choice.active{background:var(--panel3);color:var(--text);border-color:var(--faint)}.chat-row-wrap{display:flex;align-items:center;gap:3px;min-width:0}.chat-row-wrap .chat-row{flex:1;min-width:0}.chat-delete{opacity:0;flex:0 0 28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}.chat-row-wrap:hover .chat-delete,.chat-row-wrap:focus-within .chat-delete{opacity:1}.chat-delete:hover{background:var(--panel3);color:var(--text)}.auth-note{margin-top:12px!important;max-width:430px}.custom-instructions{display:block;width:100%;min-height:112px;resize:vertical;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);font:inherit;line-height:1.55;outline:0;transition:border .18s,background .18s}.custom-instructions:focus{border-color:var(--faint)}.custom-instructions::placeholder{color:var(--faint)}.instruction-meta{display:flex;justify-content:space-between;gap:12px;margin-top:7px;color:var(--faint);font-size:11px}.instruction-example{color:var(--muted);font-size:11px;margin-top:8px;line-height:1.5}.settings-tabs{flex-wrap:wrap}
+
+/* Blosl v1.4 settings refresh */
+:root{--blosl-tint:var(--green);--font-scale:1}
+[data-accent="blue"]{--blosl-tint:#6ea8ff}[data-accent="violet"]{--blosl-tint:#a78bfa}[data-accent="green"]{--blosl-tint:#58c995}[data-accent="amber"]{--blosl-tint:#e7b45d}[data-accent="rose"]{--blosl-tint:#ef8ca8}
+.settings-panel{width:min(900px,100%);max-height:min(790px,92vh)}.settings-header{padding:17px 21px}.settings-subtitle{font-size:11px;color:var(--muted);margin-top:2px}.settings-body{min-height:500px;max-height:calc(92vh - 68px)}.settings-tabs{width:174px;flex:0 0 174px;overflow:auto;flex-wrap:nowrap}.settings-tab{white-space:nowrap}.settings-content{min-width:0;overflow:auto;max-height:calc(92vh - 68px);scrollbar-width:thin}.settings-page{max-width:620px}.setting-section{padding-bottom:3px}.field-label{display:block;margin:12px 0 6px;font-size:11px;font-weight:650;color:var(--muted)}.full-select{display:block;width:100%;max-width:100%;padding:9px 11px}.settings-actions{display:flex;gap:8px;flex-wrap:wrap}.settings-actions button{width:auto!important}.danger-btn{background:transparent!important;border-color:#a65a5a!important;color:#e28c8c!important}.danger-btn:hover{background:#632b2b!important}.range-row{display:flex;align-items:center;gap:13px}.range-row input{flex:1;accent-color:var(--blosl-tint)}.range-row strong{min-width:48px;text-align:right;font-size:12px}.upload-actions{display:flex;gap:7px;flex-wrap:wrap}.upload-btn{display:inline-flex;align-items:center;gap:6px}.mode-choice.active{border-color:var(--blosl-tint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blosl-tint) 35%,transparent)}.app.compact .messages{gap:10px}.app.compact .message.user .message-body{padding:8px 11px}.app.compact .content{padding-top:32px}.hide-source-cards .source-list{display:none!important}.source-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.source-link{border-color:var(--line)}.source-link:focus-visible{outline:2px solid var(--blosl-tint);outline-offset:2px}.message-text{font-size:calc(14px * var(--font-scale,1))}.message-text pre{font-size:calc(12px * var(--font-scale,1))}
+[data-accent] .live-dot{background:var(--blosl-tint);box-shadow:0 0 0 4px color-mix(in srgb,var(--blosl-tint) 14%,transparent)}
+@media(max-width:700px){.settings-panel{max-height:94vh}.settings-body{display:flex;flex-direction:column;max-height:calc(94vh - 64px)}.settings-tabs{width:auto;flex:0 0 auto;max-height:94px;flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.settings-tab{padding:8px 10px}.settings-content{max-height:none;padding:15px}.settings-page{max-width:none}.settings-actions>*{flex:1}}
+</style>
+<style>.auth-modal{position:fixed;inset:0;z-index:30;background:#000b;display:none;align-items:center;justify-content:center;padding:18px}.auth-modal.open{display:flex}.auth-panel{width:min(410px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.auth-content{padding:20px;display:flex;flex-direction:column;gap:10px}.auth-content p{font-size:13px;color:var(--muted);margin:0 0 8px}.auth-content label{font-size:12px;color:var(--muted)}.auth-content input{background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:12px;font:inherit}.auth-choice,.secondary-btn,.auth-guest{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:12px;font:inherit;cursor:pointer}.auth-actions{display:flex;gap:8px}.auth-actions>*{flex:1;justify-content:center}.auth-divider{text-align:center;color:var(--faint);font-size:11px;padding:3px}.auth-guest{background:transparent}.auth-note{font-size:11px!important;color:var(--faint)!important;text-align:center}.auth-panel .primary-btn{min-height:42px}
+/* Local AI memory preference popup and settings controls (v1.0 development build). */
+.ram-modal{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;padding:18px;background:#000b;backdrop-filter:blur(8px)}
+.ram-modal.open{display:flex;animation:fade .18s ease}
+.ram-panel{width:min(490px,100%);max-height:min(760px,92vh);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);animation:pop .2s ease}
+.ram-panel-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 21px 15px;border-bottom:1px solid var(--line)}
+.ram-kicker{font-size:10px;letter-spacing:.13em;font-weight:750;color:var(--muted);margin-bottom:5px}
+.ram-panel-header h2{font-size:20px;line-height:1.2;letter-spacing:-.4px;margin:0}
+.ram-panel-body{padding:18px 21px 8px}
+.ram-summary{display:flex;align-items:baseline;gap:7px 10px;flex-wrap:wrap;padding:13px 14px;margin-bottom:15px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.ram-summary-label{width:100%;font-size:11px;color:var(--muted)}
+.ram-summary strong{font-size:23px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+.ram-summary-detail{font-size:11px;color:var(--muted)}
+.ram-mode-options{display:grid;gap:8px}
+.ram-mode-option{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);cursor:pointer}
+.ram-mode-option:has(input:checked){border-color:var(--faint);background:var(--panel2)}
+.ram-mode-option input{margin:3px 0 0;accent-color:var(--text)}
+.ram-mode-option span{display:grid;gap:2px}
+.ram-mode-option strong{font-size:12px}
+.ram-mode-option strong em{font-style:normal;font-size:9px;font-weight:650;color:var(--green);margin-left:5px}
+.ram-mode-option small{font-size:11px;color:var(--muted)}
+.ram-slider-wrap{margin-top:15px;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}
+.ram-slider-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:var(--muted)}
+.ram-slider-heading strong{color:var(--text);font-size:14px;font-variant-numeric:tabular-nums}
+.ram-slider-wrap input[type=range]{display:block;width:100%;margin:13px 0 3px;accent-color:var(--text)}
+.ram-slider-labels{display:flex;justify-content:space-between;color:var(--faint);font-size:10px}
+.ram-footnote{font-size:11px!important;line-height:1.5;color:var(--faint)!important;margin:13px 0 12px!important}
+.ram-panel-actions{display:flex;justify-content:flex-end;gap:8px;padding:13px 21px 19px}
+.ram-panel-actions .primary-btn,.ram-panel-actions .secondary-btn{width:auto;min-width:105px}
+@media(max-width:600px){.ram-panel-header,.ram-panel-body{padding-left:16px;padding-right:16px}.ram-panel-actions{padding-left:16px;padding-right:16px}.ram-panel-actions>*{flex:1}}
+</style>
+
+<style id="blosl-v1-2-uploads">
+.attachment-strip{align-items:flex-start;gap:12px;overflow-x:auto;padding:6px 3px 12px;scrollbar-width:thin}
+.attachment-card{width:210px;flex:0 0 210px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);display:flex;flex-direction:column;gap:8px}
+.attachment-thumb{width:100%;height:142px;border:0;border-radius:9px;overflow:hidden;background:var(--panel3);padding:0;display:grid;place-items:center;cursor:zoom-in}
+.attachment-thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.attachment-file-icon{width:100%;height:142px;display:grid;place-items:center;background:var(--panel3);border-radius:9px;font-size:36px;color:var(--muted)}
+.attachment-card-footer{display:flex;align-items:center;gap:6px;min-width:0}
+.attachment-card-info{min-width:0;flex:1}
+.attachment-card-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:11px;font-weight:600}
+.attachment-card-size{display:block;color:var(--faint);font-size:10px}
+.attachment-remove{width:25px;height:25px;flex:0 0 25px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:17px;line-height:1}
+.attachment-remove:hover{background:var(--panel3);color:var(--text)}
+.message.user .message-body{max-width:min(86%,780px)}
+.message-attachments{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;max-width:100%}
+.message-image-open{display:block;max-width:min(520px,100%);max-height:430px;overflow:hidden;padding:0;border:1px solid var(--line);border-radius:13px;background:var(--panel);cursor:zoom-in}
+.message-image-open img{display:block;max-width:100%;max-height:430px;width:auto;height:auto;object-fit:contain}
+.message-file-preview{display:flex;align-items:center;gap:9px;max-width:280px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.message-file-preview .file-symbol{font-size:20px;color:var(--muted)}
+.message-file-preview .file-label{font-size:11px;overflow-wrap:anywhere;color:var(--text)}
+.image-viewer{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;background:#000e}
+.image-viewer.open{display:flex}
+.image-viewer-panel{position:relative;display:flex;align-items:center;justify-content:center;width:min(1200px,96vw);height:min(900px,92vh);padding:16px;background:#0b0b0b;border:1px solid #393939;border-radius:16px;box-shadow:0 24px 80px #000b}
+.image-viewer-panel img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.image-viewer-close{position:absolute;top:9px;right:9px;z-index:1;width:36px;height:36px;border:1px solid #555;border-radius:10px;background:#171717;color:white;font-size:20px}
+.image-viewer-caption{position:absolute;left:14px;right:56px;bottom:8px;color:#c8c8c8;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 4px #000}
+@media(max-width:600px){.attachment-card{width:176px;flex-basis:176px}.attachment-thumb,.attachment-file-icon{height:118px}.message-image-open{max-width:100%;max-height:350px}.message-image-open img{max-height:350px}.image-viewer{padding:8px}.image-viewer-panel{width:100%;height:92vh;padding:8px}}
+</style>
+
+
+<style id="blosl-welcome-orb-v1">
+:root{--blosl-orb-white:#fff}body.auth-open{overflow:hidden}
+.brand-orb{width:31px;height:31px;display:block;flex:0 0 31px;overflow:visible}
+.version-picker-wrap{position:relative;display:flex;align-items:center}
+.version-picker{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--muted);font-size:12px;cursor:pointer}
+.version-picker strong{color:var(--text);font-weight:700}.version-picker span{font-size:14px;color:var(--faint)}
+.version-menu{position:absolute;z-index:20;left:0;bottom:calc(100% + 7px);min-width:185px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow)}
+.version-menu[hidden]{display:none}.version-menu-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:9px 10px;border-radius:8px;background:var(--panel2)}.version-menu-item strong{font-size:12px}.version-menu-item span{font-size:10px;color:var(--muted)}.version-menu-item i{grid-column:2;grid-row:1/3;font-style:normal;color:var(--green)}
+.version-current-card{display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}.version-current-card span{font-size:12px;color:var(--muted)}.version-current-card strong{font-size:15px}.version-current-card small{margin-left:auto;color:var(--muted);font-size:10px}
+.auth-modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;overflow:auto;padding:clamp(12px,3vw,36px);background:radial-gradient(ellipse at 18% 20%,#18203355 0,transparent 40%),radial-gradient(ellipse at 84% 80%,#1f293a3a 0,transparent 42%),#050608;backdrop-filter:blur(18px)}
+.auth-modal.open{display:grid;animation:authFadeIn .35s ease both}
+.auth-shell{width:min(1080px,100%);min-height:min(690px,calc(100dvh - 48px));display:grid;grid-template-columns:1.04fr .96fr;overflow:hidden;border:1px solid #ffffff18;border-radius:26px;background:linear-gradient(135deg,#111318f7,#090a0cf7);box-shadow:0 35px 110px #000a}
+.auth-showcase{position:relative;display:flex;flex-direction:column;min-width:0;padding:clamp(24px,4vw,48px);overflow:hidden;background:radial-gradient(ellipse at 50% 47%,#fff0 0,#0d1017 76%),linear-gradient(150deg,#151923,#090a0d 80%)}
+.auth-showcase:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#ffffff08,transparent 38%,#ffffff03);}
+.auth-brandline{position:relative;z-index:1;display:flex;align-items:center;gap:10px;height:38px}.auth-brand-orb{width:34px;height:34px;flex:0 0 34px}.auth-wordmark{font-size:20px;letter-spacing:-.8px;font-weight:760;color:#f8f9fb}.auth-wordmark span{font-weight:450;color:#a3a8b2}.auth-version{margin-left:auto;padding:5px 8px;border:1px solid #ffffff1b;border-radius:999px;color:#989eaa;font-size:9px;letter-spacing:.12em}
+.auth-hero-art{position:relative;z-index:1;display:grid;place-items:center;flex:1;min-height:300px;padding:16px 0 0}.auth-orb-canvas{display:block;width:min(350px,76%);height:auto;aspect-ratio:1;overflow:visible;filter:drop-shadow(0 0 38px #fff2)}
+.auth-hero-copy{position:relative;z-index:1;max-width:430px}.auth-eyebrow{font-size:10px;letter-spacing:.2em;color:#9ca4b3;font-weight:700;margin-bottom:12px}.auth-hero-copy h1{font-size:clamp(34px,4.3vw,52px);line-height:1.02;letter-spacing:-2.2px;font-weight:650;color:#f4f5f7;margin:0 0 14px}.auth-hero-copy p{max-width:350px;color:#9da3ae;font-size:14px;line-height:1.7;margin:0}.auth-showcase-footer{position:relative;z-index:1;display:flex;align-items:center;gap:8px;margin-top:26px;color:#737b89;font-size:11px}.auth-footer-dot{width:6px;height:6px;border-radius:50%;background:#dce3ee;box-shadow:0 0 12px #fff8}
+.auth-form-panel{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(26px,4.2vw,58px);background:linear-gradient(150deg,#111318,#0c0d10);border-left:1px solid #ffffff0e}.auth-form-heading{margin-bottom:26px}.auth-form-kicker{font-size:10px;letter-spacing:.19em;font-weight:750;color:#8992a2;margin-bottom:12px}.auth-form-heading h2{margin:0 0 9px;font-size:clamp(26px,3vw,34px);letter-spacing:-1.1px;line-height:1.14;color:#f3f4f6}.auth-form-heading p{margin:0;color:#969daa;font-size:13px;line-height:1.6}
+.auth-content{display:flex;flex-direction:column;gap:11px;padding:0}.auth-content p{margin:0}.auth-content label{font-size:11px;font-weight:650;color:#a7adba;margin:3px 0 -5px}.auth-content input{width:100%;min-height:46px;padding:12px 13px;border:1px solid #ffffff1c;border-radius:11px;background:#ffffff08;color:#f3f4f6;outline:none}.auth-content input::placeholder{color:#606875}.auth-content input:focus{border-color:#aeb8c9;box-shadow:0 0 0 3px #c5d0e014}.auth-choice,.auth-guest,.auth-actions button{min-height:46px;border-radius:11px;font-size:12px;font-weight:650}.auth-choice.google{display:flex;align-items:center;justify-content:center;gap:11px;background:#f4f5f7;color:#111318;border:1px solid #f4f5f7}.auth-choice.google:hover{background:#fff}.google-g{font-size:17px;font-weight:800;color:#4285f4}.auth-divider{display:flex;align-items:center;gap:10px;margin:4px 0;color:#687180;font-size:9px;letter-spacing:.13em}.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#ffffff14}.auth-actions{display:flex;gap:9px;margin-top:5px}.auth-actions>*{flex:1;justify-content:center}.auth-panel .primary-btn,.auth-content .primary-btn{background:#edf0f5;color:#101216;border-color:#edf0f5}.auth-content .primary-btn:hover{background:#fff}.auth-content .secondary-btn{background:#171a20;border-color:#ffffff1b;color:#e0e4eb}.auth-form-divider{display:flex;align-items:center;gap:10px;color:#626b78;font-size:9px;margin:2px 0}.auth-form-divider:before,.auth-form-divider:after{content:"";height:1px;flex:1;background:#ffffff12}.auth-guest{display:flex;align-items:center;justify-content:center;gap:9px;background:transparent;border:1px solid #ffffff1b;color:#e1e4ea}.auth-guest:hover{background:#ffffff09;border-color:#ffffff35}.auth-guest span{font-size:16px;color:#aeb7c5}.auth-note{min-height:30px;margin:3px 0 0!important;max-width:none;text-align:center;color:#7f8794!important;font-size:10px!important;line-height:1.5}.auth-legal-note{margin-top:24px;text-align:center;color:#626a77;font-size:9px;line-height:1.5}.auth-modal .settings-header{display:none}
+@keyframes authFadeIn{from{opacity:0}to{opacity:1}}
+@media(max-width:780px){.auth-modal{padding:0;place-items:stretch}.auth-shell{width:100%;min-height:100dvh;border:0;border-radius:0;grid-template-columns:1fr;grid-template-rows:auto 1fr}.auth-showcase{min-height:0;padding:20px 24px 22px}.auth-hero-art{min-height:155px;max-height:190px;padding:3px 0}.auth-orb-canvas{width:165px}.auth-hero-copy h1{font-size:32px;letter-spacing:-1.3px}.auth-hero-copy p{font-size:12px}.auth-showcase-footer{display:none}.auth-form-panel{padding:28px 24px 34px;border-left:0;border-top:1px solid #ffffff0d}.auth-form-heading{margin-bottom:18px}.auth-form-heading h2{font-size:27px}}
+@media(max-width:390px){.auth-showcase{padding:17px 19px 18px}.auth-form-panel{padding:24px 19px 28px}.auth-hero-art{min-height:128px;max-height:145px}.auth-orb-canvas{width:135px}.auth-hero-copy h1{font-size:29px}}
+@media(prefers-reduced-motion:reduce){.auth-modal.open{animation:none}.brand-orb,.auth-brand-orb,.auth-orb-canvas{filter:none}}
+</style>
+<style id="blosl-sidebar-version-v2">
+.sidebar-version-wrap{position:relative;align-self:flex-start;width:100%;margin:6px 0 13px;padding:0 1px}.sidebar-version-wrap .version-picker{min-height:27px;padding:4px 8px;gap:5px;border-radius:7px;background:transparent;border-color:var(--line);box-shadow:none;font-size:10.5px;line-height:1;color:var(--muted)}.sidebar-version-wrap .version-picker strong{font-size:11px}.sidebar-version-wrap .version-picker span{font-size:11px}.sidebar-version-wrap .version-menu{top:calc(100% + 6px);bottom:auto;left:0;min-width:172px;padding:5px}.sidebar-version-wrap .version-menu-item{position:relative;min-height:32px;grid-template-columns:1fr auto;gap:0 7px;padding:8px 9px;cursor:default;background:transparent}.sidebar-version-wrap .version-menu-item strong{font-size:11px;line-height:1.2}.sidebar-version-wrap .version-description{grid-column:1/-1;display:block;max-height:0;margin-top:0;opacity:0;overflow:hidden;font-size:10px;line-height:1.35;color:var(--muted);transition:opacity .16s ease,max-height .16s ease,margin-top .16s ease;pointer-events:none}.sidebar-version-wrap .version-menu-item.show-description .version-description{max-height:38px;margin-top:5px;opacity:1}.sidebar-version-wrap .version-menu-item i{grid-column:2;grid-row:1;font-size:12px}.sidebar-version-wrap .version-picker:focus-visible,.sidebar-version-wrap .version-menu-item:focus-visible{outline:2px solid var(--blosl-tint);outline-offset:2px}@media(max-width:700px){.sidebar-version-wrap{margin-top:5px;margin-bottom:11px}}
+</style>
+<style id="blosl-composer-v3">
+.composer-wrap{width:min(760px,100%);margin-left:auto;margin-right:auto;padding:6px 0 0}.composer{padding:9px 12px 8px;border-radius:18px}.composer-tools{display:none!important}.attachment-strip{padding:0 2px 7px;gap:6px}.composer textarea{min-height:40px;max-height:140px;padding:4px 3px;font-size:14px;line-height:1.45}.composer-controls{margin-top:4px;min-height:36px;gap:10px}.control-group{flex:1;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.upload-actions{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}.composer .upload-btn{min-height:29px;padding:5px 8px;border-radius:8px;font-size:11px;white-space:nowrap}.composer-version-wrap{position:relative;display:flex;align-items:center;flex:0 0 auto}.composer-version-wrap .version-picker{min-height:29px;padding:5px 9px;gap:5px;border-radius:8px;background:transparent;border:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1}.composer-version-wrap .version-picker strong{font-size:11px;color:var(--text)}.composer-version-wrap .version-picker span{font-size:12px;color:var(--faint)}.composer-version-wrap .version-menu{position:absolute;z-index:30;left:0;right:auto;top:auto;bottom:calc(100% + 8px);min-width:180px;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--panel);box-shadow:var(--shadow)}.composer-version-wrap .version-menu[hidden]{display:none}.composer-version-wrap .version-menu-item{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;padding:8px 9px;border-radius:8px;background:transparent;cursor:default}.composer-version-wrap .version-menu-item strong{font-size:11px}.composer-version-wrap .version-menu-item i{grid-column:2;grid-row:1;font-style:normal;color:var(--green);font-size:12px}.composer-version-wrap .version-description{display:block;grid-column:1/-1;max-height:0;margin-top:0;opacity:0;overflow:hidden;font-size:10px;line-height:1.35;color:var(--muted);transition:opacity .16s ease,max-height .16s ease,margin-top .16s ease;pointer-events:none}.composer-version-wrap .version-menu-item.show-description .version-description{max-height:38px;margin-top:5px;opacity:1}.composer-version-wrap .version-picker:focus-visible,.composer-version-wrap .version-menu-item:focus-visible{outline:2px solid var(--blosl-tint);outline-offset:2px}.composer .send-btn{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accentInk);box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 24%,transparent);transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease}.composer .send-btn svg{width:18px;height:18px;display:block}.composer .send-btn:hover{transform:translateY(-1px) scale(1.04);box-shadow:0 5px 14px color-mix(in srgb,var(--accent) 32%,transparent)}.composer .send-btn:active{transform:scale(.96)}.composer .send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}.composer-note{margin-top:7px}@media(max-width:620px){.composer-wrap{width:100%;padding-top:4px}.composer{padding:8px 9px 7px;border-radius:16px}.composer-controls{gap:6px}.control-group{gap:5px}.composer .upload-btn{min-height:28px;padding:5px 7px;font-size:10.5px}.composer-version-wrap .version-picker{min-height:28px;padding:5px 7px;font-size:10.5px}.composer .send-btn{width:35px;height:35px;flex-basis:35px}}
+</style>
+<style id="blosl-chat-welcome-orb-v1">.chat-welcome-orb{display:flex;justify-content:center;align-items:center;width:238px;height:238px;margin:0 auto 12px;pointer-events:none}.chat-welcome-orb canvas{display:block;width:238px;height:238px;max-width:100%}.welcome #welcomeGreeting{margin:0 0 12px;text-align:center;font-size:clamp(27px,3.5vw,39px);line-height:1.16;letter-spacing:-1.1px;font-weight:650}@media(max-width:600px){.chat-welcome-orb,.chat-welcome-orb canvas{width:188px;height:188px}.chat-welcome-orb{margin-bottom:9px}.welcome #welcomeGreeting{font-size:clamp(25px,7vw,32px)}}</style><style id="blosl-orb-cursor-follow-v2">
+.content{width:min(872px,calc(100% - 40px));padding-top:36px!important;padding-bottom:34px!important}
+.welcome{transform:translateY(-18px) scale(1.015);transform-origin:center center}
+.chat-welcome-orb{pointer-events:auto;cursor:grab;touch-action:none}
+.chat-welcome-orb:active{cursor:grabbing}
+.chat-welcome-orb,.chat-welcome-orb canvas{width:330px;height:330px}
+.chat-welcome-orb canvas{pointer-events:auto;touch-action:none;cursor:grab}
+@media(max-width:600px){.chat-welcome-orb,.chat-welcome-orb canvas{width:260px;height:260px}}
+</style><style id="blosl-composer-bubbles-v1">
+.composer{border-radius:28px;padding:14px 15px 12px}
+.composer:focus-within{border-color:color-mix(in srgb,var(--muted) 65%,var(--line))}
+.upload-actions{display:flex;align-items:center;gap:8px}
+.attach-plus{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;padding:0;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;color:var(--muted);border-radius:50%;font:400 27px/1 system-ui,sans-serif;cursor:pointer;transition:background .16s ease,color .16s ease,transform .16s ease}
+.attach-plus:hover{background:var(--panel2)!important;color:var(--text);transform:scale(1.05)}
+.attach-plus:focus-visible{outline:2px solid var(--blosl-tint)!important;outline-offset:2px}
+.send-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0}
+.version-picker{border-radius:999px}
+.message.user .message-body{border-radius:22px;padding:12px 16px}
+.attachment-card{border-radius:16px;overflow:hidden}
+.attachment-chip{border-radius:999px}
+.attachment-strip{gap:9px;padding:4px 2px 11px}
+.settings-tab,.theme-choice,.mode-choice,.nav-tab{border-radius:999px}
+@media(max-width:700px){.composer{border-radius:24px;padding:12px 12px 10px}.attach-plus{width:36px;height:36px;flex-basis:36px}}
+</style><style id="blosl-auth-improvements">.auth-forgot{display:block;margin:8px 0 0 auto;padding:6px 2px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;text-align:right}.auth-forgot:hover{color:var(--text);text-decoration:underline}.auth-forgot:focus-visible{outline:2px solid var(--muted);outline-offset:3px;border-radius:6px}.auth-note{min-height:18px;line-height:1.55}.auth-actions button:disabled,.auth-forgot:disabled{opacity:.55;cursor:wait}</style></head>
+<body class="auth-open">
+<div class="app" id="app">
+<aside class="sidebar">
+  <div class="brand-row">
+    <div class="brand brand-wordmark" id="brandHome" role="button" tabindex="0" title="New chat"><canvas class="brand-orb" id="brandOrb" aria-hidden="true" width="31" height="31"></canvas><span class="brand-name">blosl<span class="brand-sub"> ai</span></span></div>
+    <button class="icon-btn" id="collapseBtn" title="Collapse sidebar" aria-label="Collapse sidebar">☰</button>
+  </div>
+  <button class="primary-btn" id="newChat"><span>＋</span><span class="primary-text">New chat</span></button>
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+    <input class="search" id="chatSearch" placeholder="Search chats..." aria-label="Search chats">
+  </div>
+  
+  <section style="display:flex;flex-direction:column;min-height:0;flex:1">
+    <div class="section-head"><span>Recent chats</span><span class="label" id="chatCount">0</span></div>
+    <div class="chat-list" id="chatList"><div class="empty-small label">Your conversations will appear here.</div></div>
+  </section>
+  <div class="sidebar-spacer"></div>
+  <button class="account-card" id="profileButton" type="button" aria-haspopup="true" aria-expanded="false"><span class="avatar profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.9-3.5 3.3-5.3 7.2-5.3s6.3 1.8 7.2 5.3"></path></svg></span><span class="account-text"><strong>Profile</strong><span>Account &amp; settings</span></span><span aria-hidden="true">⌄</span></button>
+  <div class="profile-menu" id="profileMenu" hidden=""><button type="button" id="googleSignIn">Continue with Google</button><button type="button" id="openSettings">Settings</button></div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div class="top-left"><button class="icon-btn" id="mobileMenu" aria-label="Open menu">☰</button><span class="brand-name-top" id="topTitle">New chat</span></div>
+    <div class="top-right"></div>
+  </header>
+  <div class="main-scroll" id="mainScroll">
+    <div class="content">
+      <section class="welcome" id="welcome" style="display: block;">
+        <div class="chat-welcome-orb"><canvas id="chatWelcomeOrb" width="330" height="330" role="img" aria-label="Rotating sphere made of white light points" style="pointer-events: auto; touch-action: none; cursor: grab;"></canvas></div><h1 id="welcomeGreeting">Good evening</h1>
+        <p>Think, create, explore, and get things done with Blosl AI.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Help me build a clean personal website using HTML, CSS, and JavaScript."><span class="suggestion-icon">⌘</span><span><strong>Build something</strong><span>Start a coding project</span></span></button>
+          <button class="suggestion" data-prompt="Explain a difficult topic in simple steps."><span class="suggestion-icon">✧</span><span><strong>Learn something</strong><span>Break a topic into clear steps</span></span></button>
+          
+        </div>
+      </section>
+      <section class="messages" id="messages" aria-live="polite"></section>
+      <div class="composer-wrap">
+        <div class="composer">
+          <div class="composer-tools">
+            
+            
+            <select id="mode" hidden="" aria-hidden="true"><option value="Fast">Fast</option><option value="Think">Think</option><option value="Research">Research</option></select>
+            <input id="uploadInput" type="file" hidden="" multiple="" accept="image/png,image/jpeg,image/webp,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.log">
+          </div>
+          <div id="attachmentStrip" class="attachment-strip" hidden=""></div>
+          <textarea id="prompt" rows="1" spellcheck="true" autocorrect="on" autocapitalize="sentences" placeholder="Message blosl ai..." aria-label="Message blosl ai"></textarea>
+          <div class="composer-controls"><div class="control-group"><div class="upload-actions"><button class="attach-plus" id="attachBtn" type="button" title="Add files" aria-label="Add files">+</button></div><div class="version-picker-wrap composer-version-wrap"><button type="button" class="version-picker" id="versionSelector" aria-haspopup="true" aria-expanded="false">Blosl <strong>1.0</strong><span aria-hidden="true">⌄</span></button><div class="version-menu" id="versionMenu" hidden=""><div class="version-menu-item" tabindex="0"><strong>Blosl 1.0</strong><span class="version-description">The current stable release of Blosl AI.</span><i>✓</i></div></div></div></div><button class="send-btn" id="send" type="button" aria-label="Send message" title="Send message (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div>
+        </div>
+        <div class="composer-note">Blosl AI can make mistakes. Check important information.</div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+
+<div class="settings-modal" id="settingsModal" role="dialog" aria-modal="true" aria-label="Settings">
+  <div class="settings-panel">
+  <div class="settings-header"><div><h2>Settings</h2><div class="settings-subtitle">Make Blosl work the way you like</div></div><button class="icon-btn" id="closeSettings" aria-label="Close settings">✕</button></div>
+  <div class="settings-body">
+   <nav class="settings-tabs" aria-label="Settings sections">
+    <button class="settings-tab active" data-tab="appearance">Appearance</button>
+    <button class="settings-tab" data-tab="personality">Personality</button>
+    <button class="settings-tab" data-tab="ai">AI behavior</button>
+    <button class="settings-tab" data-tab="research">Research</button>
+    <button class="settings-tab" data-tab="attachments">Files &amp; images</button>
+    <button class="settings-tab" data-tab="history">Chat &amp; history</button>
+    <button class="settings-tab" data-tab="privacy">Privacy</button>
+    <button class="settings-tab" data-tab="account">Account</button>
+    <button class="settings-tab" data-tab="local-ai">On-device AI</button>
+   </nav>
+   <div class="settings-content" id="settingsContent">
+    <div class="settings-page" data-page="appearance">
+     <div class="setting-section"><h3>Theme</h3><p>Choose the look you prefer.</p><div class="theme-grid">
+      <button class="theme-choice" data-theme-choice="dark"><div class="theme-preview" style="background:linear-gradient(90deg,#17181b 28%,#111214 28% 100%)"></div>Dark</button>
+      <button class="theme-choice" data-theme-choice="midnight"><div class="theme-preview" style="background:linear-gradient(90deg,#101b2b 28%,#0c1421 28% 100%)"></div>Midnight</button>
+      <button class="theme-choice" data-theme-choice="light"><div class="theme-preview" style="background:linear-gradient(90deg,#eceef2 28%,#f5f6f8 28% 100%)"></div>Light</button>
+      <button class="theme-choice active" data-theme-choice="oled"><div class="theme-preview" style="background:linear-gradient(90deg,#080808 28%,#000 28% 100%)"></div>OLED</button>
+     </div></div>
+     <div class="setting-section"><h3>Accent color</h3><p>Change the small highlights across the interface.</p><select class="mode-select" id="accentColor"><option value="neutral">Neutral</option><option value="blue">Blue</option><option value="violet">Violet</option><option value="green">Green</option><option value="amber">Amber</option><option value="rose">Rose</option></select></div>
+     <div class="setting-section"><h3>Interface</h3>
+      <div class="toggle-row"><div class="toggle-copy"><strong>Smooth animations</strong><span>Use subtle transitions and motion.</span></div><input class="switch" type="checkbox" id="animations"></div>
+      <div class="toggle-row"><div class="toggle-copy"><strong>Compact layout</strong><span>Use tighter spacing in conversations.</span></div><input class="switch" type="checkbox" id="compact"></div>
+      <div class="toggle-row"><div class="toggle-copy"><strong>Show source cards</strong><span>Display source links below research answers.</span></div><input class="switch" type="checkbox" id="showSourceCards"></div>
+     </div>
+     <div class="setting-section"><h3>Text size</h3><p>Adjust how large chat messages appear.</p><div class="range-row"><input id="fontScale" type="range" min="0.9" max="1.2" step="0.05" value="1"><strong id="fontScaleValue">100%</strong></div></div>
+    </div>
+
+    <div class="settings-page" data-page="personality" hidden=""><div class="setting-section"><h3>Adaptive conversation</h3><p>Blosl adapts its tone, answer length, explanation depth, formatting, examples, and emoji use to each question and the way you ask it. No fixed response style needs to be selected.</p></div></div>
+
+    <div class="settings-page" data-page="ai" hidden="">
+     <div class="setting-section"><h3>Blosl version</h3><p>You are using the current Blosl release. Release choices will appear here when additional versions are added.</p><div class="version-current-card"><span>Blosl AI</span><strong>1.0</strong><small>Current release</small></div></div>
+     <div class="setting-section"><h3>Adaptive answers</h3><p>Blosl chooses how much detail to give and when to use examples, bullets, or steps based on the task.</p></div>
+     <div class="setting-section"><h3>Answer quality</h3><div class="toggle-row"><div class="toggle-copy"><strong>Extra fact-checking</strong><span>Ask the AI to review important claims and calculations before answering. Complex tasks may use more processing.</span></div><input class="switch" type="checkbox" id="doubleCheck"></div></div>
+    </div>
+
+    <div class="settings-page" data-page="research" hidden=""><div class="setting-section"><h3>Automatic web search</h3><p>Enabled. Blosl checks current online sources whenever a question benefits from up-to-date or external information.</p></div><div class="setting-section"><h3>Research mode</h3><p>Use Research mode for broader source comparisons and more thorough lookups.</p></div></div>
+
+    <div class="settings-page" data-page="attachments" hidden=""><div class="setting-section"><h3>Uploads</h3><p>Up to <strong>3 attachments per message</strong>. Images use medium detail for a balance between clarity and upload size.</p></div><div class="setting-section"><h3>Supported files</h3><p>Images: PNG, JPG, and WEBP. Documents and text: TXT, MD, CSV, JSON, JS, TS, PY, HTML, CSS, XML, YAML, and LOG.</p></div></div>
+
+    <div class="settings-page" data-page="history" hidden="">
+     <div class="setting-section"><h3>Chat history</h3><label class="field-label" for="retentionDays">Automatically remove inactive chats</label><select class="mode-select full-select" id="retentionDays"><option value="7">After 7 days</option><option value="30">After 30 days</option><option value="90">After 90 days</option><option value="0">Never automatically</option></select></div>
+     <div class="setting-section"><h3>Keyboard</h3><div class="toggle-row"><div class="toggle-copy"><strong>Enter sends message</strong><span>Shift + Enter adds a new line when enabled.</span></div><input class="switch" type="checkbox" id="enterSend"></div></div>
+     <div class="setting-section"><h3>Manage conversations</h3><p>Export your conversations or clear the saved history.</p><div class="settings-actions"><button class="secondary-btn" id="exportChats" type="button">Export chats (.json)</button><button class="primary-btn danger-btn" id="clearHistory" type="button">Delete all chats</button></div></div>
+    </div>
+
+    <div class="settings-page" data-page="privacy" hidden="">
+     <div class="setting-section"><h3>On-device storage</h3>
+      <div class="toggle-row"><div class="toggle-copy"><strong>Save chats on this browser</strong><span>Turn off to keep chats only until this tab is closed. This does not remove copies already synced to an account.</span></div><input class="switch" type="checkbox" id="saveChats"></div>
+     </div>
+     <div class="setting-section"><h3>Clear browser data</h3><p>Remove Blosl's locally saved preferences and conversations from this browser. Your account-synced conversations are not deleted by this action.</p><button class="secondary-btn" id="clearLocalData" type="button">Clear local Blosl data</button></div>
+    </div>
+
+    <div class="settings-page" data-page="account" hidden=""><div class="setting-section"><h3>Account</h3><p>Sign in to keep supported conversations synced across devices.</p><button class="primary-btn" id="googleSignInSettings" type="button" style="width:auto">Sign in or create an account</button><p class="auth-note">Available account options depend on the sign-in methods configured for Blosl.</p></div></div>
+
+    <div class="settings-page" data-page="local-ai" hidden=""><div class="setting-section"><h3>On-device AI</h3><p><strong>Under development — not ready yet.</strong> Blosl does not currently run its AI model on your device. Responses still use the online AI service.</p></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="auth-modal open" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <div class="auth-shell">
+  <section class="auth-showcase" aria-label="Blosl AI welcome">
+   <div class="auth-brandline"><canvas class="auth-brand-orb" id="authBrandOrb" aria-hidden="true" width="34" height="34"></canvas><span class="auth-wordmark">blosl<span> ai</span></span><span class="auth-version">VERSION 1.0</span></div>
+   <div class="auth-hero-art"><canvas class="auth-orb-canvas" id="authOrb" role="img" aria-label="A rotating three-dimensional sphere made of white light points" width="347" height="347"></canvas></div>
+   <div class="auth-hero-copy"><h1>Think bigger.<br>Make it happen.</h1><p>Explore questions, create things, and work through ideas with Blosl AI.</p></div>
+   
+  </section>
+  <section class="auth-form-panel" aria-label="Sign in to Blosl">
+   <div class="auth-form-heading"><div class="auth-form-kicker">WELCOME</div><h2 id="authTitle">Get started with Blosl</h2><p>Sign in to keep supported chats synced, or continue as a guest.</p></div>
+   <div class="auth-content">
+    <button class="auth-choice google" id="authGoogle" type="button"><span class="google-g" aria-hidden="true">G</span>Continue with Google</button>
+    <div class="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
+    <label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+    <div class="auth-actions"><button class="primary-btn" id="authEmailSignIn" type="button">Sign in</button><button class="secondary-btn" id="authEmailSignUp" type="button">Create account</button></div><button class="auth-forgot" id="authForgotPassword" type="button">Forgot password?</button>
+    <div class="auth-form-divider"><span>OR</span></div>
+    <button class="auth-guest" id="authGuest" type="button">Continue as guest</button>
+    <p class="auth-note" id="authNote" aria-live="polite">Use your email and password to sign in, or create a new account.</p>
+   </div>
+   <div class="auth-legal-note">By continuing, you agree to use Blosl responsibly.</div>
+  </section>
+ </div>
+</div>
+
+<div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Image preview">
+ <div class="image-viewer-panel"><button class="image-viewer-close" id="closeImageViewer" type="button" aria-label="Close image preview">×</button><img id="imageViewerImage" alt="Full-size attachment preview"><div class="image-viewer-caption" id="imageViewerCaption"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id), STORE='blosl-v2-state';
+const API='/api';
+let state={theme:'oled',accentColor:'neutral',fontScale:1,animations:true,compact:false,showSourceCards:true,enterSend:true,saveChats:true,projects:[],chats:[],active:null,project:'All',tone:'match',stylePreset:'natural',customInstructions:'',responseLength:'balanced',explanationLevel:'standard',formatStyle:'auto',emojiStyle:'light',doubleCheck:false,webSearchEnabled:true,maxSources:5,maxAttachments:4,imageQuality:'balanced',retentionDays:30,localRamMode:'auto',localRamManual:2,localRamSetupSeen:false};
+try{const old=JSON.parse(localStorage.getItem(STORE)||'null');if(old)state={...state,...old};}catch(e){}
+if(!Array.isArray(state.chats))state.chats=[];state.project='All';if(state.theme==='dark')state.theme='oled';if(!['neutral','blue','violet','green','amber','rose'].includes(state.accentColor))state.accentColor='neutral';state.fontScale=Math.min(1.2,Math.max(.9,Number(state.fontScale)||1));if(!['match','serious'].includes(state.tone))state.tone='match';if(!['natural','genz','tutor','professional','technical','creative'].includes(state.stylePreset))state.stylePreset='natural';if(typeof state.customInstructions!=='string')state.customInstructions='';state.customInstructions=state.customInstructions.slice(0,1600);if(!['concise','balanced','detailed'].includes(state.responseLength))state.responseLength='balanced';if(!['simple','standard','advanced'].includes(state.explanationLevel))state.explanationLevel='standard';if(!['auto','paragraphs','bullets','stepwise'].includes(state.formatStyle))state.formatStyle='auto';if(!['none','light','normal'].includes(state.emojiStyle))state.emojiStyle='light';if(![3,5,8].includes(Number(state.maxSources)))state.maxSources=5;if(![1,2,3,4].includes(Number(state.maxAttachments)))state.maxAttachments=4;if(!['balanced','high','efficient'].includes(state.imageQuality))state.imageQuality='balanced';if(![7,30,90,0].includes(Number(state.retentionDays)))state.retentionDays=30;if(!['auto','manual'].includes(state.localRamMode))state.localRamMode='auto';if(!Number.isFinite(Number(state.localRamManual)))state.localRamManual=2;state.localRamManual=Math.min(32,Math.max(.25,Number(state.localRamManual)));state.maxAttachments=3;state.imageQuality='medium';state.webSearchEnabled=true;state.maxSources=5;delete state.tone;delete state.stylePreset;delete state.customInstructions;delete state.responseLength;delete state.explanationLevel;delete state.formatStyle;delete state.emojiStyle;delete state.localRamMode;delete state.localRamManual;delete state.localRamSetupSeen;
+let busy=false,query='',attachments=[];
+const app=$('app'),messages=$('messages'),prompt=$('prompt');
+let sb=null,authUser=null; try{sb=window.supabase.createClient('https://budfsguwysjlfnlacnnr.supabase.co','sb_publishable_qK7Xj66NTGPOQooYDUsfDw_i02NYCCj');}catch(e){}
+async function saveCloud(){if(!sb||!authUser)return;const rows=state.chats.map(c=>({user_id:authUser.id,client_id:String(c.id),title:String(c.title||'New chat'),messages:c.messages||[],updated_at:new Date(Number(c.updated)||Date.now()).toISOString()}));if(rows.length){const {error}=await sb.from('blosl_chats').upsert(rows,{onConflict:'user_id,client_id'});if(error)console.warn('Cloud chat save:',error.message);}}
+async function loadCloud(){if(!sb||!authUser)return;const {data,error}=await sb.from('blosl_chats').select('client_id,title,messages,updated_at').order('updated_at',{ascending:false});if(error){toast('Could not load cloud chats: '+error.message);return;}const map=new Map(state.chats.map(c=>[String(c.id),c]));for(const r of data||[]){const old=map.get(r.client_id);if(!old||Date.parse(r.updated_at)>Number(old.updated||0))map.set(r.client_id,{id:r.client_id,title:r.title,messages:r.messages||[],updated:Date.parse(r.updated_at)});}state.chats=[...map.values()];persist();renderSidebar();renderMessages();}
+function persist(){try{const stored={...state,chats:state.saveChats?state.chats:[]};localStorage.setItem(STORE,JSON.stringify(stored));}catch(e){toast('Browser storage is full.');}if(authUser)saveCloud();}
+function exportChats(){const payload={app:'Blosl AI',exportedAt:new Date().toISOString(),chats:state.chats};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const link=document.createElement('a');const url=URL.createObjectURL(blob);link.href=url;link.download='blosl-chats-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);toast('Chat export created');}
+function pruneChats(){const days=Number(state.retentionDays);if(days>0){const cutoff=Date.now()-days*86400000;const before=state.chats.length;state.chats=state.chats.filter(c=>Number(c.updated||0)>=cutoff);if(state.chats.length!==before){if(!state.chats.some(c=>c.id===state.active))state.active=null;persist();}}}
+function deleteChat(id){const c=state.chats.find(x=>x.id===id);if(!c)return;if(!confirm('Delete this conversation? This cannot be undone.'))return;state.chats=state.chats.filter(x=>x.id!==id);if(state.active===id)state.active=null;persist();renderSidebar();renderMessages();toast('Chat deleted');}
+
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400);}
+function current(){return state.chats.find(c=>c.id===state.active)||null;}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function theme(t){state.theme=t;document.documentElement.dataset.theme=t;document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===t));persist();}
+function titleFor(text){const s=String(text||'').toLowerCase();if(s.includes('claude')&&s.includes('free'))return 'Free Claude Access';if(/snow|snowfall/.test(s)){const m=s.match(/\b(?:in|for|at)\s+([a-z][a-z .'-]{1,35})/i);return (m?m[1].trim().replace(/\b(?:il|illinois)\b/i,'').trim()+' ':'')+'Snow Forecast';}if(/weather|forecast/.test(s)){const m=s.match(/\b(?:in|for|at)\s+([a-z][a-z .'-]{1,35})/i);return (m?m[1].trim()+' ':'')+'Weather';}let t=s.replace(/[?!.,:;]+/g,' ').replace(/^(hey|hi|hello)\s+/,'').replace(/^(how can i|how do i|how do you|what is|what are|where do i|where can i|can you|could you|please|help me|tell me|show me|i want to|i need to|i want|i need)\s+/,'').trim();const stop=new Set(['the','a','an','to','for','of','and','or','is','it','in','on','with','me','my','you','your','do','does','can','could','would','should','how','what','where','when','why','i','get','make','please','just','like']);const words=t.split(/\s+/).filter(w=>w&&!stop.has(w));const title=words.slice(0,4).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');return title||'New chat';}
+function renderSidebar(){
+ state.project='All';
+ const list=$('chatList');const savedChatScroll=list.scrollTop;list.innerHTML='';let chats=[...state.chats].sort((a,b)=>b.updated-a.updated).filter(c=>(state.project==='All'||c.project===state.project)&&(!query||c.title.toLowerCase().includes(query)));
+ $('chatCount').textContent=String(chats.length);if(!chats.length){const empty=document.createElement('div');empty.className='empty-small label';empty.textContent=query?'No matching chats':'Your conversations will appear here.';list.append(empty);}
+ chats.forEach(c=>{const wrap=document.createElement('div');wrap.className='chat-row-wrap';const b=document.createElement('button');b.className='chat-row'+(c.id===state.active?' active':'');const ico=document.createElement('span');ico.textContent='◷';const name=document.createElement('span');name.className='chat-name label';name.textContent=c.title;const del=document.createElement('button');del.className='chat-delete';del.type='button';del.textContent='×';del.title='Delete chat';del.setAttribute('aria-label','Delete '+c.title);del.onclick=e=>{e.stopPropagation();deleteChat(c.id);};b.append(ico,name);b.onclick=()=>openChat(c.id);wrap.append(b,del);list.append(wrap);});list.scrollTop=savedChatScroll;
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function formatted(text){let safe=escapeHTML(text);safe=safe.replace(/```([\w+-]*)\n?([\s\S]*?)```/g,(m,lang,code)=>'<pre><code>'+code+'</code></pre>');safe=safe.replace(/`([^`]+)`/g,'<code class="inline">$1</code>');safe=safe.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');return safe;}
+function renderMessages(){
+ updatePersonalGreeting();messages.innerHTML='';const c=current();$('welcome').style.display=(!c||!c.messages.length)?'block':'none';if(!c)return;
+ c.messages.forEach(m=>{const row=document.createElement('div');row.className='message '+m.role;if(m.role==='assistant')row.classList.add('assistant-plain');const body=document.createElement('div');body.className='message-body';const txt=document.createElement('div');txt.className='message-text';txt.innerHTML=formatted(m.content);body.append(txt);
+ if(Array.isArray(m.attachments)&&m.attachments.length){const attached=document.createElement('div');attached.className='message-attachments';m.attachments.forEach(att=>{if(att.kind==='image'&&att.preview){const open=document.createElement('button');open.type='button';open.className='message-image-open';open.title='Open full-size image';const img=document.createElement('img');img.src=att.preview;img.alt=att.name||'Uploaded image';img.loading='lazy';open.append(img);open.onclick=()=>openImageViewer(att.preview,att.name||'Uploaded image');attached.append(open);}else{const card=document.createElement('div');card.className='message-file-preview';const symbol=document.createElement('span');symbol.className='file-symbol';symbol.textContent='▤';const label=document.createElement('span');label.className='file-label';label.textContent=att.name||'Uploaded file';card.append(symbol,label);attached.append(card);}});body.append(attached);}
+ if(m.sources&&m.sources.length){const sources=document.createElement('div');sources.className='source-list';m.sources.forEach((src,i)=>{if(!src.url||!/^https?:\/\//i.test(src.url))return;const a=document.createElement('a');a.className='source-link';a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='['+(i+1)+'] '+(src.title||new URL(src.url).hostname);a.title=src.snippet||src.title||src.url;sources.append(a);});body.append(sources);}
+ if(m.role==='assistant'){const tools=document.createElement('div');tools.className='message-tools';const copy=document.createElement('button');copy.textContent='Copy';copy.onclick=()=>{navigator.clipboard?.writeText(m.content);toast('Copied response');};tools.append(copy);body.append(tools);}row.append(body);if(m.role==='user')row.classList.add('user');messages.append(row);});
+ $('topTitle').textContent=c.title||'New chat';setTimeout(()=>$('mainScroll').scrollTop=$('mainScroll').scrollHeight,20);
+}
+function openChat(id){state.active=id;renderSidebar();renderMessages();persist();if(innerWidth<=600)app.classList.remove('mobile-open');}
+function startChat(){const c={id:newId(),title:'New chat',project:state.project==='All'?'General':state.project,updated:Date.now(),messages:[]};state.chats.push(c);state.active=c.id;renderSidebar();renderMessages();persist();prompt.focus();}
+function addMessage(role,content,sources=[],uploaded=[]){const c=current()||(startChat(),current());const saved=(Array.isArray(uploaded)?uploaded:[]).slice(0,4).map(f=>({kind:f.kind==='image'?'image':'file',name:String(f.name||'Attachment').slice(0,180),mime:String(f.mime||''),preview:f.kind==='image'?String(f.preview||''):''}));c.messages.push({role,content,sources,attachments:saved});c.updated=Date.now();if(role==='user'&&c.title==='New chat')c.title=titleFor(content);$('topTitle').textContent=c.title;renderMessages();renderSidebar();persist();}
+function formatFileSize(bytes){if(!Number.isFinite(bytes)||bytes<0)return '';if(bytes<1024)return bytes+' B';if(bytes<1024*1024)return (bytes/1024).toFixed(0)+' KB';return (bytes/1024/1024).toFixed(1)+' MB';}
+function openImageViewer(src,name){if(!src)return;$('imageViewerImage').src=src;$('imageViewerImage').alt=name||'Uploaded image';$('imageViewerCaption').textContent=name||'Uploaded image';$('imageViewer').classList.add('open');$('closeImageViewer').focus();}
+function closeImageViewer(){$('imageViewer').classList.remove('open');$('imageViewerImage').removeAttribute('src');}
+$('closeImageViewer').onclick=closeImageViewer;$('imageViewer').addEventListener('click',e=>{if(e.target===$('imageViewer'))closeImageViewer();});
+function blobToDataURL(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Could not prepare image data.'));reader.readAsDataURL(blob);});}
+function canvasToBlob(canvas,quality){return new Promise((resolve,reject)=>{canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Your browser could not process this image.')),'image/webp',quality);});}
+async function encodeBitmap(bitmap,maxSide,quality){const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Image processing is unavailable in this browser.');ctx.drawImage(bitmap,0,0,width,height);return canvasToBlob(canvas,quality);}
+async function processImage(file){let bitmap;try{bitmap=await createImageBitmap(file);}catch(e){throw new Error('Could not open '+file.name+'. Try saving it as JPG, PNG, or WEBP.');}try{let modelData='',modelBlob=null;let maxSide=1536;let quality=.84;for(let attempt=0;attempt<6;attempt++){modelBlob=await encodeBitmap(bitmap,maxSide,quality);modelData=await blobToDataURL(modelBlob);if(modelData.length<=2350000)break;maxSide=Math.round(maxSide*.8);quality=Math.max(.58,quality-.07);}if(!modelData||modelData.length>2350000)throw new Error(file.name+' is too large to send after image optimization. Try a smaller image.');const previewBlob=await encodeBitmap(bitmap,1280,.82);const preview=await blobToDataURL(previewBlob);return{kind:'image',name:file.name,mime:'image/webp',data:modelData,preview,size:file.size,width:bitmap.width,height:bitmap.height};}finally{if(bitmap&&typeof bitmap.close==='function')bitmap.close();}}
+function renderAttachments(){const strip=$('attachmentStrip');strip.innerHTML='';strip.hidden=!attachments.length;attachments.forEach((f,i)=>{const card=document.createElement('div');card.className='attachment-card';if(f.kind==='image'){const open=document.createElement('button');open.type='button';open.className='attachment-thumb';open.title='Open full-size image preview';const img=document.createElement('img');img.src=f.preview;img.alt='Preview of '+f.name;open.append(img);open.onclick=()=>openImageViewer(f.preview,f.name);card.append(open);}else{const icon=document.createElement('div');icon.className='attachment-file-icon';icon.textContent='▤';card.append(icon);}const footer=document.createElement('div');footer.className='attachment-card-footer';const info=document.createElement('div');info.className='attachment-card-info';const name=document.createElement('span');name.className='attachment-card-name';name.textContent=f.name;name.title=f.name;const size=document.createElement('span');size.className='attachment-card-size';size.textContent=(f.kind==='image'?'Image':'Text file')+' · '+formatFileSize(f.size);info.append(name,size);const remove=document.createElement('button');remove.type='button';remove.className='attachment-remove';remove.textContent='×';remove.title='Remove '+f.name;remove.setAttribute('aria-label','Remove '+f.name);remove.onclick=()=>{attachments.splice(i,1);renderAttachments();};footer.append(info,remove);card.append(footer);strip.append(card);});}
+async function handleSelectedFiles(input){
+ for(const file of Array.from(input.files||[])){
+  if(attachments.length>=state.maxAttachments){toast('You can add up to 3 attachments per message.');break;}
+  const isImage=['image/png','image/jpeg','image/webp'].includes(file.type);
+  if(isImage){
+   if(file.size>15*1024*1024){toast(file.name+' is over the 15 MB image limit.');continue;}
+   try{attachments.push(await processImage(file));}catch(err){toast(err.message);}
+  }else{
+   if(file.size>2*1024*1024){toast(file.name+' is over the 2 MB text-file limit.');continue;}
+   const ext=(file.name.split('.').pop()||'').toLowerCase();const allowed=['txt','md','csv','json','js','ts','py','html','css','xml','yaml','yml','log'].includes(ext);
+   if(!allowed){toast('That file type is not supported. Try TXT, MD, CSV, JSON, code, XML, or YAML.');continue;}
+   try{const text=await file.text();const clipped=text.slice(0,15000);attachments.push({kind:'file',name:file.name,text:clipped,size:file.size});if(text.length>clipped.length)toast(file.name+' was shortened to fit the AI reading limit.');}catch(err){toast('Could not read '+file.name);}
+  }
+ }
+ renderAttachments();input.value='';
+}
+function suggestions(){document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{prompt.value=b.dataset.prompt;send();}));}
+async function send(){
+ const text=prompt.value.trim();if((!text&&!attachments.length)||busy)return;if(!current())startChat();busy=true;const selected=attachments.slice();attachments=[];renderAttachments();prompt.value='';prompt.style.height='auto';const labels=selected.map(f=>f.name);const userText=(text||'Please inspect the attached file(s).')+(labels.length?'\n\nAttachments: '+labels.join(', '):'');addMessage('user',userText,[],selected);
+ const typing=document.createElement('div');typing.className='message assistant';typing.innerHTML='<div class="message-body"><div class="typing"><i></i><i></i><i></i></div></div>';messages.append(typing);$('mainScroll').scrollTop=$('mainScroll').scrollHeight;$('send').disabled=true;
+ const c=current();const imageFiles=selected.filter(f=>f.kind==='image');const lowerPrompt=text.toLowerCase();const includesAny=terms=>terms.some(term=>lowerPrompt.includes(term));const responseLength=includesAny(['short','brief','quick','just the answer','one sentence','tl;dr'])?'concise':includesAny(['detailed','in detail','step by step','step-by-step','walk me through','explain','teach me','compare','analyze','analyse','research','full breakdown'])?'detailed':'balanced';const explanationLevel=includesAny(['simple','easy words','beginner','explain like','eli5'])?'simple':includesAny(['technical','advanced','expert','architecture','deep dive'])?'advanced':'standard';const formatStyle=includesAny(['steps','step-by-step','step by step','how to','instructions','tutorial'])?'stepwise':includesAny(['compare','pros and cons','options','list','features','advantages','disadvantages'])?'bullets':'auto';const body={mode:$('mode').value.toLowerCase(),tone:'match',stylePreset:'natural',responseLength,explanationLevel,formatStyle,emojiStyle:'normal',doubleCheck:state.doubleCheck,webSearchEnabled:true,maxSources:5,customInstructions:'Adapt tone, answer length, explanation depth and formatting to the exact question and the user wording. Be brief for simple requests and more complete for complex tasks. Use bullets or steps only when they help. Use emojis naturally when they fit.',messages:c.messages.slice(-12).map(m=>({role:m.role,content:m.content})),files:selected.filter(f=>f.kind==='file').map(f=>({name:f.name,text:f.text})),images:imageFiles.map(f=>({name:f.name,data:f.data})),image:imageFiles[0]?.data||undefined};
+ try{const res=await fetch('https://blosl-ai-brain.danielbosek31.workers.dev/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json();if(!res.ok)throw new Error(data.error||'The AI service returned an error.');typing.remove();let answer=data.answer||'No response received.';addMessage('assistant',answer,data.sources||[]);}
+ catch(e){typing.remove();addMessage('assistant','I could not complete the request. '+e.message);}finally{busy=false;$('send').disabled=false;prompt.focus();}
+}
+$('newChat').onclick=startChat;$('brandHome').onclick=startChat;$('brandHome').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();startChat();}};
+$('profileButton').onclick=()=>{const menu=$('profileMenu');menu.hidden=!menu.hidden;$('profileButton').setAttribute('aria-expanded',String(!menu.hidden));};$('openSettings').onclick=()=>{$('profileMenu').hidden=true;$('settingsModal').classList.add('open');};$('googleSignIn').onclick=()=>openAuth(); $('googleSignInSettings').onclick=()=>openAuth();
+let authGateDismissed=false;
+function openAuth(){authGateDismissed=false;$('profileMenu').hidden=true;$('authModal').classList.add('open');document.body.classList.add('auth-open');}
+function closeAuthGate(){authGateDismissed=true;$('authModal').classList.remove('open');document.body.classList.remove('auth-open');}
+function keepAuthGateVisible(){if(!authGateDismissed){$('authModal').classList.add('open');document.body.classList.add('auth-open');}}
+window.addEventListener('focus',keepAuthGateVisible);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAuthGateVisible();});
+let passwordRecovery=false;
+function setPasswordRecoveryMode(enabled){
+ passwordRecovery=enabled;
+ const title=$('authTitle'),signIn=$('authEmailSignIn'),signUp=$('authEmailSignUp'),forgot=$('authForgotPassword'),guest=$('authGuest'),password=$('authPassword');
+ if(title)title.textContent=enabled?'Choose a new password':'Get started with Blosl';
+ if(signIn)signIn.textContent=enabled?'Update password':'Sign in';
+ if(signUp)signUp.hidden=enabled;
+ if(guest)guest.hidden=enabled;
+ if(forgot){forgot.hidden=false;forgot.textContent=enabled?'Back to sign in':'Forgot password?';}
+ if(password){password.value='';password.autocomplete=enabled?'new-password':'current-password';password.placeholder=enabled?'New password (at least 8 characters)':'At least 8 characters';}
+}
+async function authAction(fn,mode='normal'){
+ if(!sb){$('authNote').textContent='Email sign-in is temporarily unavailable. Refresh the page and try again.';return;}
+ const primary=$('authEmailSignIn');
+ if(primary)primary.disabled=true;
+ $('authNote').textContent='Working...';
+ try{
+  const {data,error}=await fn();
+  if(error)throw error;
+  if(mode==='signup'&&!data?.session){
+   $('authNote').textContent='Your account was created. Check your email for a confirmation link, then return here to sign in.';
+   $('authPassword').value='';
+   return;
+  }
+  if(mode==='oauth')return;
+  const user=data?.session?.user||data?.user||authUser;
+  if(user){
+   authUser=user;
+   if(mode==='recovery'){
+    setPasswordRecoveryMode(false);
+    $('authPassword').value='';
+    closeAuthGate();
+    toast('Password updated');
+   }else{
+    closeAuthGate();
+    toast(user.is_anonymous?'Guest session started':'Signed in successfully');
+    await loadCloud();
+   }
+  }else if(mode==='signup'){
+   $('authNote').textContent='Check your email for a confirmation link before signing in.';
+  }else{
+   $('authNote').textContent='The request completed. Check your email for any next steps.';
+  }
+ }catch(e){
+  $('authNote').textContent=e.message||'Sign-in failed. Check your details and try again.';
+ }finally{
+  if(primary)primary.disabled=false;
+ }
+}
+$('authGuest').onclick=()=>{if(authUser){closeAuthGate();if(!authUser.is_anonymous)loadCloud();return;}authAction(()=>sb.auth.signInAnonymously());};
+$('authGoogle').onclick=()=>authAction(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}}),'oauth');
+$('authEmailSignUp').onclick=()=>{
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||password.length<8){$('authNote').textContent='Enter a valid email and a password with at least 8 characters.';return;}
+ authAction(()=>sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}}),'signup');
+};
+$('authEmailSignIn').onclick=()=>{
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(passwordRecovery){
+  if(password.length<8){$('authNote').textContent='Use a new password with at least 8 characters.';return;}
+  authAction(()=>sb.auth.updateUser({password}),'recovery');
+  return;
+ }
+ if(!email||!password){$('authNote').textContent='Enter your email and password.';return;}
+ authAction(()=>sb.auth.signInWithPassword({email,password}));
+};
+$('authForgotPassword').onclick=async()=>{
+ if(passwordRecovery){setPasswordRecoveryMode(false);$('authNote').textContent='Enter your email and password to sign in.';return;}
+ const email=$('authEmail').value.trim();
+ if(!email){$('authNote').textContent='Enter your email address first.';$('authEmail').focus();return;}
+ if(!sb){$('authNote').textContent='Email sign-in is temporarily unavailable. Refresh the page and try again.';return;}
+ $('authNote').textContent='Sending a password reset link...';
+ const button=$('authForgotPassword');button.disabled=true;
+ try{
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+  if(error)throw error;
+  $('authNote').textContent='Password reset email sent. Check your inbox and follow the link to choose a new password.';
+ }catch(e){
+  $('authNote').textContent=e.message||'Unable to send the reset email. Please try again.';
+ }finally{button.disabled=false;}
+};
+$('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')$('authEmailSignIn').click();});
+function getProfileDisplayName(user){
+ const m=user?.user_metadata||{};
+ const combined=[m.given_name,m.family_name].filter(x=>typeof x==='string'&&x.trim()).join(' ');
+ const candidates=[m.given_name,m.first_name,m.full_name,m.name,combined];
+ for(const value of candidates){
+  if(typeof value==='string'&&value.trim()){
+   const first=value.trim().replace(/\s+/g,' ').split(' ')[0].replace(/[,;]+$/,'');
+   if(first)return first.charAt(0).toLocaleUpperCase()+first.slice(1);
+  }
+ }
+ return '';
+}
+function updatePersonalGreeting(){
+ const h=new Date().getHours();
+ const greeting=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+ const name=getProfileDisplayName(authUser);
+ const heading=$('welcomeGreeting');
+ if(heading)heading.textContent=name?greeting+', '+name:greeting;
+ const profile=$('profileButton')?.querySelector('.account-text strong');
+ if(profile)profile.textContent=name||'Profile';
+ const continueButton=$('authGuest');
+ if(continueButton)continueButton.textContent=authUser?(authUser.is_anonymous?'Continue as guest':'Continue as '+(name||'you')):'Continue as guest';
+}
+if(sb){
+ sb.auth.onAuthStateChange((_event,session)=>{
+  authUser=session?.user||null;
+  if(_event==='PASSWORD_RECOVERY'){
+   setPasswordRecoveryMode(true);
+   openAuth();
+   $('authNote').textContent='Enter a new password to finish resetting your account.';
+   return;
+  }
+  if(authUser){updatePersonalGreeting();if(!authGateDismissed)closeAuthGate();if(_event==='SIGNED_IN'||_event==='INITIAL_SESSION')setTimeout(loadCloud,0);}
+  else{authGateDismissed=false;openAuth();}
+ });
+ sb.auth.getSession().then(({data,error})=>{
+  if(error)throw error;authUser=data.session?.user||null;
+  if(authUser){updatePersonalGreeting();closeAuthGate();loadCloud();}
+  else{authGateDismissed=false;updatePersonalGreeting();openAuth();}
+ }).catch(e=>{$('authNote').textContent='Could not check your sign-in session. '+(e.message||'Refresh and try again.');authGateDismissed=false;openAuth();});
+}else{$('authNote').textContent='Email sign-in is temporarily unavailable. Refresh the page and try again.';authGateDismissed=false;openAuth();}
+$('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))$('settingsModal').classList.remove('open');});
+$('closeSettings').onclick=()=>$('settingsModal').classList.remove('open');
+document.querySelectorAll('.settings-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.settings-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.settings-page').forEach(p=>p.hidden=p.dataset.page!==b.dataset.tab);});
+document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>theme(b.dataset.themeChoice));
+function syncModeButtons(){document.querySelectorAll('[data-mode-choice]').forEach(x=>x.classList.toggle('active',x.dataset.modeChoice.toLowerCase()===$('mode').value.toLowerCase()));}
+function setMode(mode){const allowed=['fast','think','research'];const picked=allowed.includes(String(mode).toLowerCase())?String(mode).toLowerCase():'fast';$('mode').value=picked.charAt(0).toUpperCase()+picked.slice(1);syncModeButtons();}
+function applyVisualSettings(){document.documentElement.dataset.accent=state.accentColor;document.documentElement.style.setProperty('--font-scale',String(state.fontScale));document.body.classList.toggle('no-motion',!state.animations);document.body.classList.toggle('hide-source-cards',!state.showSourceCards);$('app').classList.toggle('compact',state.compact);}
+function syncSettingsControls(){
+ const ids={accentColor:'accentColor',retentionDays:'retentionDays'};Object.entries(ids).forEach(([id,key])=>{if($(id))$(id).value=String(state[key]);});
+ ['animations','compact','showSourceCards','doubleCheck','enterSend','saveChats'].forEach(id=>{if($(id))$(id).checked=Boolean(state[id]);});
+ $('fontScale').value=String(state.fontScale);$('fontScaleValue').textContent=Math.round(state.fontScale*100)+'%';$('mode').value='Fast';
+}
+function setSetting(key,value,notice){state[key]=value;applyVisualSettings();persist();if(notice)toast(notice);}
+['accentColor'].forEach(id=>$(id).addEventListener('change',e=>setSetting(id,e.target.value,'Setting saved')));
+['animations','compact','showSourceCards','doubleCheck','enterSend','saveChats'].forEach(id=>$(id).addEventListener('change',e=>setSetting(id,e.target.checked,'Setting saved')));
+$('fontScale').oninput=e=>{state.fontScale=Number(e.target.value);$('fontScaleValue').textContent=Math.round(state.fontScale*100)+'%';applyVisualSettings();};$('fontScale').onchange=()=>{persist();toast('Text size saved');};
+$('exportChats').onclick=exportChats;
+$('clearHistory').onclick=async()=>{if(!confirm('Delete all Blosl conversations from this browser?'))return;state.chats=[];state.active=null;persist();renderSidebar();renderMessages();if(sb&&authUser){try{const {error}=await sb.from('blosl_chats').delete().eq('user_id',authUser.id);if(error)throw error;}catch(e){toast('Local chats cleared, but cloud deletion failed: '+e.message);return;}}toast('Chat history deleted');};
+$('clearLocalData').onclick=()=>{if(!confirm('Clear locally saved Blosl preferences and chats from this browser?'))return;try{localStorage.removeItem(STORE);}catch(e){}state.chats=[];state.active=null;state.saveChats=false;renderSidebar();renderMessages();toast('Local Blosl data cleared.');};
+$('retentionDays').onchange=e=>{state.retentionDays=Number(e.target.value);pruneChats();persist();renderSidebar();toast(state.retentionDays?'Chats now expire after '+state.retentionDays+' inactive days':'Automatic chat deletion is off');};
+$('chatSearch').oninput=e=>{query=e.target.value.toLowerCase();renderSidebar();};$('send').onclick=send;prompt.addEventListener('input',()=>{prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,180)+'px';});prompt.addEventListener('keydown',e=>{const isEnter=e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter'||e.keyCode===13;if(!isEnter||e.shiftKey||e.isComposing||e.keyCode===229||state.enterSend===false)return;e.preventDefault();if(e.repeat||busy)return;send();});
+$('attachBtn').onclick=()=>$('uploadInput').click();$('uploadInput').addEventListener('change',e=>handleSelectedFiles(e.target));$('collapseBtn').onclick=()=>app.classList.toggle('collapsed');$('mobileMenu').onclick=()=>app.classList.toggle('mobile-open');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('settingsModal').classList.remove('open');closeImageViewer();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('chatSearch').focus();}});
+
+const versionButton=$('versionSelector'),versionMenu=$('versionMenu'),versionItem=versionMenu&&versionMenu.querySelector('.version-menu-item');
+let versionHoverTimer=null;
+function clearVersionHover(){if(versionHoverTimer!==null)window.clearTimeout(versionHoverTimer);versionHoverTimer=null;if(versionItem)versionItem.classList.remove('show-description');}
+function scheduleVersionHover(){if(!versionItem)return;clearVersionHover();versionHoverTimer=window.setTimeout(()=>{versionItem.classList.add('show-description');versionHoverTimer=null;},1500);}
+if(versionButton&&versionMenu){versionButton.onclick=()=>{versionMenu.hidden=!versionMenu.hidden;versionButton.setAttribute('aria-expanded',String(!versionMenu.hidden));if(versionMenu.hidden)clearVersionHover();};if(versionItem){versionItem.addEventListener('mouseenter',scheduleVersionHover);versionItem.addEventListener('mouseleave',clearVersionHover);versionItem.addEventListener('focus',scheduleVersionHover);versionItem.addEventListener('blur',clearVersionHover);}document.addEventListener('click',e=>{if(!e.target.closest('.version-picker-wrap')){versionMenu.hidden=true;versionButton.setAttribute('aria-expanded','false');clearVersionHover();}});}
+function startParticleOrbs(){
+ const canvases=[['authOrb',420,1.9],['authBrandOrb',115,1.45],['brandOrb',105,1.4],['chatWelcomeOrb',560,1.65]].map(([id,count,speed])=>({canvas:$(id),id,count,speed,points:[],pointerControlled:id==='chatWelcomeOrb',pointerInside:false,dragging:false,dragPointer:null,lastPointerX:0,lastPointerY:0,lastPointerTime:0,velocityYaw:0,velocityPitch:0,rotationYaw:0,rotationPitch:0,lastFrame:0})).filter(x=>x.canvas);
+ if(!canvases.length)return;
+ const golden=Math.PI*(3-Math.sqrt(5));
+ canvases.forEach(item=>{for(let i=0;i<item.count;i++){const y=1-(i/(item.count-1))*2;const radius=Math.sqrt(Math.max(0,1-y*y));const angle=golden*i;item.points.push({x:Math.cos(angle)*radius,y,z:Math.sin(angle)*radius,phase:i*2.399963229728653});}});
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function paint(item,time){
+  const canvas=item.canvas,rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  const ctx=canvas.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,w,h);
+  const s=Math.min(w,h),radius=s*.405,cx=w/2,cy=h/2;
+  const t=reduced?0:time*.000107*item.speed;
+  const yaw=item.pointerControlled?item.rotationYaw:t,pitch=item.pointerControlled?item.rotationPitch:t*.63,cyaw=Math.cos(yaw),syaw=Math.sin(yaw),cxrot=Math.cos(pitch),sxrot=Math.sin(pitch);
+  const aura=ctx.createRadialGradient(cx,cy,radius*.08,cx,cy,radius*1.22);
+  aura.addColorStop(0,'rgba(210,225,255,.055)');aura.addColorStop(.68,'rgba(190,210,245,.018)');aura.addColorStop(1,'rgba(190,210,245,0)');
+  ctx.fillStyle=aura;ctx.beginPath();ctx.arc(cx,cy,radius*1.22,0,Math.PI*2);ctx.fill();
+  const projected=[];
+  for(const p of item.points){
+   const x=p.x*cyaw-p.z*syaw,z=p.x*syaw+p.z*cyaw;
+   const y=p.y*cxrot-z*sxrot,z2=p.y*sxrot+z*cxrot;
+   const perspective=1/(1.85-z2*.38);
+   projected.push({x:cx+x*radius*perspective,y:cy-y*radius*perspective,z:z2,phase:p.phase});
+  }
+  projected.sort((a,b)=>a.z-b.z);
+  for(const p of projected){
+   const depth=(p.z+1)/2,twinkle=.88+.12*Math.sin(time*.00115+p.phase);
+   const alpha=(.31+Math.pow(depth,1.4)*.50)*twinkle;
+   const dot=(.58+depth*.94)*dpr;
+   ctx.beginPath();ctx.arc(p.x,p.y,dot,0,Math.PI*2);ctx.fillStyle='rgba(248,250,255,'+alpha+')';
+   if(depth>.70){ctx.shadowColor='rgba(220,232,255,.85)';ctx.shadowBlur=(depth-.70)*5*dpr;}else ctx.shadowBlur=0;
+   ctx.fill();
+  }
+  ctx.shadowBlur=0;
+ }
+ let raf=0;
+ function frame(time){
+  if(!document.hidden){
+   for(const item of canvases){
+    if(item.pointerControlled){
+     const dt=item.lastFrame?Math.min(40,time-item.lastFrame)/1000:1/60;item.lastFrame=time;
+     if(!item.dragging){
+      const hoverBoost=item.pointerInside?1.22:1;
+      item.rotationYaw+=-.29*dt*hoverBoost;
+      item.rotationPitch+=.29*dt*hoverBoost;
+      item.rotationYaw+=item.velocityYaw*dt;item.rotationPitch+=item.velocityPitch*dt;
+      const friction=Math.exp(-3.0*dt);item.velocityYaw*=friction;item.velocityPitch*=friction;
+      if(Math.abs(item.velocityYaw)<.01)item.velocityYaw=0;
+      if(Math.abs(item.velocityPitch)<.01)item.velocityPitch=0;
+     }
+    }
+    paint(item,time);
+   }
+  }
+  raf=requestAnimationFrame(frame);
+ }
+ if(!reduced){raf=requestAnimationFrame(frame);}else{for(const item of canvases)paint(item,0);}
+ window.addEventListener('resize',()=>{if(reduced)for(const item of canvases)paint(item,0);},{passive:true});
+ const orb=canvases.find(x=>x.pointerControlled);
+ if(orb){
+  const canvas=orb.canvas;canvas.style.pointerEvents='auto';canvas.style.touchAction='none';canvas.style.cursor='grab';
+  canvas.addEventListener('pointerenter',()=>{orb.pointerInside=true;});
+  canvas.addEventListener('pointerleave',()=>{orb.pointerInside=false;});
+  canvas.addEventListener('pointerdown',event=>{
+   if(event.button!==undefined&&event.button!==0)return;
+   orb.dragging=true;orb.dragPointer=event.pointerId;orb.lastPointerX=event.clientX;orb.lastPointerY=event.clientY;orb.lastPointerTime=event.timeStamp;orb.velocityYaw=0;orb.velocityPitch=0;
+   canvas.style.cursor='grabbing';try{canvas.setPointerCapture(event.pointerId);}catch(e){}event.preventDefault();
+  });
+  canvas.addEventListener('pointermove',event=>{
+   if(!orb.dragging||event.pointerId!==orb.dragPointer)return;
+   const dx=event.clientX-orb.lastPointerX,dy=event.clientY-orb.lastPointerY,elapsed=Math.max(8,event.timeStamp-orb.lastPointerTime);
+   orb.rotationYaw+=dx*.0048;orb.rotationPitch+=dy*.0048;
+   orb.velocityYaw=Math.max(-2.2,Math.min(2.2,(dx/elapsed)*1.65));
+   orb.velocityPitch=Math.max(-2.2,Math.min(2.2,(dy/elapsed)*1.65));
+   orb.lastPointerX=event.clientX;orb.lastPointerY=event.clientY;orb.lastPointerTime=event.timeStamp;event.preventDefault();
+  });
+  const release=event=>{
+   if(!orb.dragging||(event&&event.pointerId!==orb.dragPointer))return;
+   orb.dragging=false;orb.dragPointer=null;canvas.style.cursor='grab';
+  };
+  canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
+ }
+ window.addEventListener('blur',()=>{const item=canvases.find(x=>x.pointerControlled);if(item){item.pointerInside=false;item.dragging=false;item.dragPointer=null;item.velocityYaw=0;item.velocityPitch=0;item.canvas.style.cursor='grab';}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0;}else if(!document.hidden&&!reduced&&!raf){for(const item of canvases)item.lastFrame=0;raf=requestAnimationFrame(frame);}});
+}
+startParticleOrbs();updatePersonalGreeting();setInterval(updatePersonalGreeting,60000);
+document.body.classList.add('auth-open');
+pruneChats();state.active=null;theme(state.theme);syncSettingsControls();applyVisualSettings();renderSidebar();renderMessages();suggestions();
+})();
+</script>
+
+<!-- Cloudflare Pages Analytics --><script defer="" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;: &quot;9303d9a9492547c388a6cdb37cea685c&quot;}"></script><!-- Cloudflare Pages Analytics --><!-- Cloudflare Pages Analytics --><script defer="" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;: &quot;9303d9a9492547c388a6cdb37cea685c&quot;}"></script><!-- Cloudflare Pages Analytics --></body></html>
