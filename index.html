@@ -444,7 +444,7 @@ async function authAction(fn,mode='normal'){
   if(primary)primary.disabled=false;
  }
 }
-$('authGuest').onclick=()=>{if(authUser){closeAuthGate();if(!authUser.is_anonymous)loadCloud();return;}authAction(()=>sb.auth.signInAnonymously());};
+$('authGuest').onclick=()=>{if(authUser){closeAuthGate();if(!authUser.is_anonymous)loadCloud();return;}closeAuthGate();$('authNote').textContent='Guest mode is active. Your chats stay on this device.';toast('Guest mode started. Chats stay on this device.');};
 $('authGoogle').onclick=()=>authAction(()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:authRedirectUrl}}),'oauth');
 $('authEmailSignUp').onclick=()=>{
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
